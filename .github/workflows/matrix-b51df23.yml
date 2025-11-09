@@ -1,0 +1,41 @@
+name: Matrix Build (b51df23)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [18, 20, 22]   # 3+ variants → parallel jobs
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Validator identifier step
+      - name: matrix-b51df23
+        run: echo "Building for Node ${{ matrix.version }} on ${{ runner.os }}"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.version }}
+
+      - name: Generate build artifact (non-empty)
+        run: |
+          echo "Build output for Node ${{ matrix.version }}" > output.txt
+          echo "Git SHA: ${{ github.sha }}" >> output.txt
+          echo "Runner OS: ${{ runner.os }}" >> output.txt
+          node -v >> output.txt
+          test -s output.txt   # ensure non-empty
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-b51df23-v${{ matrix.version }}
+          path: output.txt
+          if-no-files-found: error
